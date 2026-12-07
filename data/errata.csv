@@ -12,6 +12,16 @@ A0612-0003,Parent Fund,Advisors Inner Circle Fund III (The),Brown Advisory,Overr
 A0612-0004,Parent Fund,Advisors Inner Circle Fund III (The),Brown Advisory,Overriding legal-entity name of the parent fund with the fund family name generally used in marketing.
 A0636-0001,Parent Fund,"AB Active ETFs, Inc.",AllianceBernstein,Overriding legal-entity name of the parent fund with the fund family name generally used in marketing.
 B0278-0005,ISIN,US90789C7544,US09789C7544,BondBloxx BBB Rated 1-5 Year Corporate Bond ETF: first two digits of CUSIP transposed.  Source: https://bondbloxxetf.com/BondBloxx-BBB-Rated-1-5-Year-Corporate-Bond-ETF/ - retrieved 9 December 2025.
+D0027-0037,Parent Fund,DFA Investment Dimensions Group Inc,Dimensional,
+D0027-0038,Parent Fund,DFA Investment Dimensions Group Inc,Dimensional,
+D0027-0039,Parent Fund,DFA Investment Dimensions Group Inc,Dimensional,
+D0027-0040,Parent Fund,DFA Investment Dimensions Group Inc,Dimensional,
+D0027-0041,Parent Fund,DFA Investment Dimensions Group Inc,Dimensional,
+D0027-0041,Sub Fund,DFA Real Estate Securities Portfolio - ETF Class Shares,Real Estate Securities Portfolio
+D0027-0043,Parent Fund,DFA Investment Dimensions Group Inc,Dimensional,
+D0027-0044,Parent Fund,DFA Investment Dimensions Group Inc,Dimensional,
+D0027-0052,Parent Fund,DFA Investment Dimensions Group Inc,Dimensional,
+D0027-0054,Parent Fund,DFA Investment Dimensions Group Inc,Dimensional,
 D0033-0005,CUSIP,25459W 144,"25460E216",Direxion Daily Financial Bear 3x Shares: CUSIP differs from that used in HMRC sheet.  Source: https://www.dtcc.com/charts/exchange-traded-funds (CUSIP from fund company site doesn't match data in OpenFIGI) - retrieved 9 Oct 2025.
 D0033-0006,CUSIP,25459W 516,25459Y694,Direxion Daily Financial Bull 3x Shares: CUSIP differs from that used in HMRC sheet.  Source: https://www.dtcc.com/charts/exchange-traded-funds (CUSIP from fund company site doesn't match data in OpenFIGI) - retrieved 9 Oct 2025.
 D0115-0004,ISIN,US25434V7082,US25239Y2129,CUSIP change as ETF is now an alternate share class of the mutual fund. Source: https://www.dimensional.com/chmedia/521500/source/download/recently-completed-mergers.pdf
