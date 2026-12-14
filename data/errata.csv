@@ -38,6 +38,8 @@ G0080-0005,ISIN,US37950E5490,US37960A6698,Global X SuperDividend ETF: incorrect 
 G0080-0010,ISIN,US37950E3669,US37954Y3190,Global X MSCI Greece ETF: incorrect ISIN in HMRC sheet.  Source: https://www.globalxetfs.com/funds/GREK/ - retrieved 24 Dec 2022
 G0280-0001,Sub Fund,Shares,Solana Trust,
 I0172-0001,ISIN,US46438R1059,US46438R2040,
+J0108-0001,Parent Fund,Janus Detroit Street Trust,Janus Henderson,
+J0108-0001,Sub Fund,Janus Detroit Street Trust - Janus Henderson AAA CLO ETF,Janus Henderson AAA CLO ETF,
 T0267-0001,Parent Fund,21Shares Ethereum ETF,21Shares,
 T0267-0001,Sub Fund,Share class,Ethereum ETF,
 T0268-0001,Parent Fund,21Shares XRP ETF,21Shares,
