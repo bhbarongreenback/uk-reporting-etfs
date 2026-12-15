@@ -1,0 +1,28 @@
+[project]
+name = "uk-reporting-etfs"
+version = "0.1.0"
+description = "A script to aid maintenance of the UK Reporting US ETFs page on the Bogleheads Wiki"
+readme = "README.md"
+authors = [
+    { name = "bhbarongreenback" }
+]
+requires-python = ">=3.13"
+dependencies = []
+
+[project.optional-dependencies]
+sheet = [
+    "openpyxl>=3.0.3",
+    "odfpy>=1.4.1"
+]
+
+[project.scripts]
+call_openfigi = "uk_reporting_etfs.call_openfigi:do_call_openfigi"
+convert_sheet = "uk_reporting_etfs.convert_sheet:do_convert_sheet"
+filter_hmrc_sheet = "uk_reporting_etfs.filter_hmrc_sheet:do_filter_hmrc_sheet"
+find_siblings = "uk_reporting_etfs.find_siblings:do_find_siblings"
+generate_results = "uk_reporting_etfs.generate_results:do_generate_results"
+results_to_wikitext = "uk_reporting_etfs.results_to_wikitext:do_results_to_wikitext"
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"

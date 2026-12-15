@@ -2,8 +2,12 @@
 
 import argparse, datetime, re
 
-from _csv_formats import read_fundinfo_csv
-from _logging import _LOGGER_, configure_logger
+try:
+    from ._csv_formats import read_fundinfo_csv
+    from ._logging import _LOGGER_, configure_logger
+except ImportError:
+    from _csv_formats import read_fundinfo_csv
+    from _logging import _LOGGER_, configure_logger
 
 
 _REGEXP_WIKI_UNSAFE_CHARS = re.compile(r'[&<>{}\[\]\\\u007f-\uffff]')
@@ -61,9 +65,13 @@ def parse_arguments():
     return result
 
 
-if __name__ == '__main__':
+def do_results_to_wikitext():
     args = parse_arguments()
     configure_logger(args.quiet, args.verbose, args.log_file)
 
     enhanced_fund_info = tuple(read_fundinfo_csv(args.input))
     write_wiki_output(enhanced_fund_info, args.output)
+
+
+if __name__ == '__main__':
+    do_results_to_wikitext()

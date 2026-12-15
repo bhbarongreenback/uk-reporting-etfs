@@ -3,10 +3,16 @@
 
 import argparse, re, sys
 
-from _cusip_isin import cusip_check_digit, isin_check_digit
-from _logging import _LOGGER_, configure_logger
-from _csv_formats import read_fundinfo_csv, write_fundinfo_csv, read_errata_csv, REGEXP_FAMILY, REGEXP_FUND_NAME, \
-    REGEXP_ISIN, REGEXP_CUSIP
+try:
+    from ._cusip_isin import cusip_check_digit, isin_check_digit
+    from ._logging import _LOGGER_, configure_logger
+    from ._csv_formats import read_fundinfo_csv, write_fundinfo_csv, read_errata_csv, REGEXP_FAMILY, REGEXP_FUND_NAME, \
+        REGEXP_ISIN, REGEXP_CUSIP
+except ImportError:
+    from _cusip_isin import cusip_check_digit, isin_check_digit
+    from _logging import _LOGGER_, configure_logger
+    from _csv_formats import read_fundinfo_csv, write_fundinfo_csv, read_errata_csv, REGEXP_FAMILY, REGEXP_FUND_NAME, \
+        REGEXP_ISIN, REGEXP_CUSIP
 
 _REGEXP_NOT_ALNUM = re.compile(r'[^0-9A-Z]+')
 _REGEXP_DATE_DDMMYYYY = re.compile(r'(?:0[1-9]|[12]\d|3[01])/(?:0[1-9]|1[0-2])/\d{4}')
@@ -14,9 +20,9 @@ _REGEXP_DATE_DDMMYYYY = re.compile(r'(?:0[1-9]|[12]\d|3[01])/(?:0[1-9]|1[0-2])/\
 
 def _apply_erratum(erratum, old_value):
     is_err = False
-    if erratum.new_value == old_value:
+    if erratum.new_value.strip() == old_value.strip():
         _LOGGER_.info('redundant erratum for field "%s" on fund ref %s' % (erratum.field, erratum.share_class_ref))
-    elif erratum.old_value != old_value:
+    elif erratum.old_value.strip() != old_value.strip():
         _LOGGER_.error('unexpected value for field "%s" on fund ref %s: erratum expects "%s", found "%s"' % (erratum.field, erratum.share_class_ref, erratum.old_value, old_value))
         is_err = True
     return erratum.new_value, is_err
@@ -135,10 +141,14 @@ def parse_arguments():
     return result
 
 
-if __name__ == '__main__':
+def do_filter_hmrc_sheet():
     args = parse_arguments()
     configure_logger(args.log_file, args.verbose, args.quiet)
     errata = merge_errata(*args.errata)
     fundinfos = sheet_to_fund_info(args.input, errata)
     write_fundinfo_csv(args.output, fundinfos)
+
+
+if __name__ == '__main__':
+    do_filter_hmrc_sheet()
 

@@ -1,8 +1,11 @@
 #!/usr/bin/env python3
 
-
 import argparse, contextlib, csv, re, sys
-from _logging import _LOGGER_, configure_logger
+
+try:
+    from ._logging import _LOGGER_, configure_logger
+except ImportError:
+    from _logging import _LOGGER_, configure_logger
 
 
 def odfpy_cell_to_text(cell):
@@ -68,9 +71,13 @@ def parse_arguments():
     return result
 
 
-if __name__ == '__main__':
+def do_convert_sheet():
     args = parse_arguments()
     configure_logger(args.log_file, args.verbose)
     _LOGGER_.info('start writing spreadsheet')
     csv.writer(args.output).writerows(parse_sheet(args.input))
     _LOGGER_.info('finish writing spreadsheet')
+
+
+if __name__ == '__main__':
+    do_convert_sheet()

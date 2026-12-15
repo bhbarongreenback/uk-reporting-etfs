@@ -1,10 +1,15 @@
 #!/usr/bin/env python3
 
 import argparse, itertools, json, os, time, urllib.request
-from _cusip_isin import make_isin_from_cusip
-from _csv_formats import read_fundinfo_csv, TickerInfo, read_tickerinfo_csv, write_tickerinfo_csv
-from _logging import _LOGGER_, configure_logger
 
+try:
+    from ._cusip_isin import make_isin_from_cusip
+    from ._csv_formats import read_fundinfo_csv, TickerInfo, read_tickerinfo_csv, write_tickerinfo_csv
+    from ._logging import _LOGGER_, configure_logger
+except ImportError:
+    from _cusip_isin import make_isin_from_cusip
+    from _csv_formats import read_fundinfo_csv, TickerInfo, read_tickerinfo_csv, write_tickerinfo_csv
+    from _logging import _LOGGER_, configure_logger
 
 OPENFIGI_ENDPOINT_URL = 'https://api.openfigi.com/v3/mapping'
 '''Default URL of the OpenFIGI mapping endpoint.'''
@@ -321,7 +326,7 @@ def parse_arguments():
     return result
 
 
-if __name__ == '__main__':
+def do_call_openfigi():
     args = parse_arguments()
     configure_logger(args.log_file, args.verbose, args.quiet)
     funds = tuple(read_fundinfo_csv(args.input))
@@ -333,4 +338,8 @@ if __name__ == '__main__':
                                        args.openfigi_api_key)
     with open(args.output, 'w', encoding='UTF-8') as f:
         write_tickerinfo_csv(f, sorted(tickerinfos.values(), key=lambda t: t.cusip))
+
+
+if __name__ == '__main__':
+    do_call_openfigi()
 

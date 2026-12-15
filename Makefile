@@ -18,6 +18,12 @@ HAVE_DIFF      := $(shell command -v $(DIFF) 2>/dev/null)
 
 SHEET_EXT      = $(shell $(SED) -e 's/^.*\.//' < build/hmrc-data-url.txt)
 
+CALL_OPENFIGI_PY       := $(shell command -v call_openfigi       2>/dev/null || echo $(PYTHON3) ./src/uk_reporting_etfs/call_openfigi.py)
+CONVERT_SHEET_PY       := $(shell command -v convert_sheet       2>/dev/null || echo $(PYTHON3) ./src/uk_reporting_etfs/convert_sheet.py)
+FILTER_HMRC_SHEET_PY   := $(shell command -v filter_hmrc_sheet   2>/dev/null || echo $(PYTHON3) ./src/uk_reporting_etfs/filter_hmrc_sheet.py)
+FIND_SIBLINGS_PY       := $(shell command -v find_siblings       2>/dev/null || echo $(PYTHON3) ./src/uk_reporting_etfs/find_siblings.py)
+GENERATE_RESULTS_PY    := $(shell command -v generate_results    2>/dev/null || echo $(PYTHON3) ./src/uk_reporting_etfs/generate_results.py)
+RESULTS_TO_WIKITEXT_PY := $(shell command -v results_to_wikitext 2>/dev/null || echo $(PYTHON3) ./src/uk_reporting_etfs/results_to_wikitext.py)
 
 all: build/wiki-main.txt build/wiki-secondary.txt diff
 
@@ -46,7 +52,7 @@ build/hmrc-raw-data.bin: build/hmrc-data-url.txt
 	( [ -s $@ ] && touch $@ ) || ( rm $@ ; false )
 	( cd build ; ln -fs hmrc-raw-data.bin hmrc-raw-data.$(SHEET_EXT) )
 
-build/hmrc-raw-data.csv: build/hmrc-raw-data.bin build/hmrc-data-url.txt bin/convert-sheet.py
+build/hmrc-raw-data.csv: build/hmrc-raw-data.bin build/hmrc-data-url.txt src/uk_reporting_etfs/convert_sheet.py
 	@echo
 	###
 	### converting HMRC data spreadsheet to CSV
@@ -56,22 +62,22 @@ ifdef HAVE_SSCONVERT
 else ifdef HAVE_LOCALC
 	$(LOCALC) --convert-to csv:"Text - txt - csv (StarCalc):44,34,76" --outdir build build/hmrc-raw-data.$(SHEET_EXT)
 else
-	$(PYTHON3) bin/convert-sheet.py $(VERBOSITY) build/hmrc-raw-data.$(SHEET_EXT) $@
+	$(CONVERT_SHEET_PY) $(VERBOSITY) build/hmrc-raw-data.$(SHEET_EXT) $@
 endif
 
-build/hmrc-data.csv: build/hmrc-raw-data.csv data/errata.csv bin/filter-hmrc-sheet.py
+build/hmrc-data.csv: build/hmrc-raw-data.csv data/errata.csv src/uk_reporting_etfs/filter_hmrc_sheet.py
 	@echo
 	###
 	### filtering HMRC sheet and applying errata
 	###
-	$(PYTHON3) bin/filter-hmrc-sheet.py $(VERBOSITY) -o $@ build/hmrc-raw-data.csv data/errata.csv
+	$(FILTER_HMRC_SHEET_PY) $(VERBOSITY) -o $@ build/hmrc-raw-data.csv data/errata.csv
 
-build/openfigi-data.csv: build/hmrc-data.csv bin/call-openfigi.py
+build/openfigi-data.csv: build/hmrc-data.csv src/uk_reporting_etfs/call_openfigi.py
 	@echo
 	###
 	### getting data from OpenFIGI for all ISINs in HMRC sheet
 	###
-	$(PYTHON3) bin/call-openfigi.py $(VERBOSITY) $(OPENFIGI_OPTS) -c -o $@ build/hmrc-data.csv
+	$(CALL_OPENFIGI_PY) $(VERBOSITY) $(OPENFIGI_OPTS) -c -o $@ build/hmrc-data.csv
 
 build/uncategorized-funds.csv: data/fund-categories.csv
 	@echo
@@ -82,40 +88,40 @@ build/uncategorized-funds.csv: data/fund-categories.csv
 	$(SED) -r '/.........,/{s/,$$/,,/;s/,[^,]+$$/,/;s/,,$$/,Excluded funds/}' < $< > $@
 	[ -s $@ ] || ( rm $@ ; false )
 
-build/results-main.csv: build/hmrc-data.csv build/openfigi-data.csv data/fund-categories.csv data/fund-families.txt bin/generate-results.py
+build/results-main.csv: build/hmrc-data.csv build/openfigi-data.csv data/fund-categories.csv data/fund-families.txt src/uk_reporting_etfs/generate_results.py
 	@echo
 	###
 	### generating results CSV for main list
 	###
-	$(PYTHON3) bin/generate-results.py $(VERBOSITY) -o $@ -i build/hmrc-data.csv -g build/openfigi-data.csv -c data/fund-categories.csv -f data/fund-families.txt
+	$(GENERATE_RESULTS_PY) $(VERBOSITY) -o $@ -i build/hmrc-data.csv -g build/openfigi-data.csv -c data/fund-categories.csv -f data/fund-families.txt
 
-build/results-secondary.csv: build/hmrc-data.csv build/openfigi-data.csv build/uncategorized-funds.csv data/fund-families.txt bin/generate-results.py
+build/results-secondary.csv: build/hmrc-data.csv build/openfigi-data.csv build/uncategorized-funds.csv data/fund-families.txt src/uk_reporting_etfs/generate_results.py
 	@echo
 	###
 	### generating results CSV for secondary list
 	###
-	$(PYTHON3) bin/generate-results.py $(VERBOSITY) -o $@ -i build/hmrc-data.csv -g build/openfigi-data.csv -c build/uncategorized-funds.csv -f data/fund-families.txt
+	$(GENERATE_RESULTS_PY) $(VERBOSITY) -o $@ -i build/hmrc-data.csv -g build/openfigi-data.csv -c build/uncategorized-funds.csv -f data/fund-families.txt
 
-build/wiki-main.txt: build/results-main.csv bin/results-to-wikitext.py
+build/wiki-main.txt: build/results-main.csv src/uk_reporting_etfs/results_to_wikitext.py
 	@echo
 	###
 	### generating wikitext for main-list article
 	###
-	$(PYTHON3) bin/results-to-wikitext.py $(VERBOSITY) -o $@ $<
+	$(RESULTS_TO_WIKITEXT_PY) $(VERBOSITY) -o $@ $<
 
-build/wiki-secondary.txt: build/results-secondary.csv bin/results-to-wikitext.py
+build/wiki-secondary.txt: build/results-secondary.csv src/uk_reporting_etfs/results_to_wikitext.py
 	@echo
 	###
 	### generating wikitext for secondary-list article
 	###
-	$(PYTHON3) bin/results-to-wikitext.py $(VERBOSITY) -o $@ $<
+	$(RESULTS_TO_WIKITEXT_PY) $(VERBOSITY) -o $@ $<
 
-build/siblings.csv: build/hmrc-raw-data.csv build/results-main.csv build/results-secondary.csv bin/find-siblings.py
+build/siblings.csv: build/hmrc-raw-data.csv build/results-main.csv build/results-secondary.csv src/uk_reporting_etfs/find_siblings.py
 	@echo
 	###
 	### generating "sibling fund" CSV report
 	###
-	$(PYTHON3) bin/find-siblings.py $(VERBOSITY) -o $@ -i build/hmrc-raw-data.csv build/results-main.csv build/results-secondary.csv
+	$(FIND_SIBLINGS_PY) $(VERBOSITY) -o $@ -i build/hmrc-raw-data.csv build/results-main.csv build/results-secondary.csv
 
 OLD_SIBLINGS  = $(shell ls -t build/siblings.csv.OLD-* 2>/dev/null | head -n 1)
 OLD_MAIN      = $(shell ls -t build/wiki-main.txt.OLD-* 2>/dev/null | head -n 1)
@@ -153,19 +159,19 @@ endif
 build/dtcc.csv:
 	@ [ -s build/dtcc.csv ] || ( printf '\n###\n### please save DTCC data table to build/dtcc.csv\n### https://www.dtcc.com/charts/exchange-traded-funds\n###\n\n' ; false )
 
-build/dtcc-main.csv: build/hmrc-data.csv build/dtcc.csv data/fund-categories.csv data/fund-families.txt bin/generate-results.py
+build/dtcc-main.csv: build/hmrc-data.csv build/dtcc.csv data/fund-categories.csv data/fund-families.txt src/uk_reporting_etfs/generate_results.py
 	@echo
 	###
 	### generating DTCC proofreading results CSV for main list
 	###
-	$(PYTHON3) bin/generate-results.py $(VERBOSITY) -o $@ -i build/hmrc-data.csv -g build/dtcc.csv -c data/fund-categories.csv -f data/fund-families.txt
+	$(GENERATE_RESULTS_PY) $(VERBOSITY) -o $@ -i build/hmrc-data.csv -g build/dtcc.csv -c data/fund-categories.csv -f data/fund-families.txt
 
-build/dtcc-secondary.csv: build/hmrc-data.csv build/dtcc.csv build/uncategorized-funds.csv data/fund-families.txt bin/generate-results.py
+build/dtcc-secondary.csv: build/hmrc-data.csv build/dtcc.csv build/uncategorized-funds.csv data/fund-families.txt src/uk_reporting_etfs/generate_results.py
 	@echo
 	###
 	### generating DTCC proofreading results CSV for secondary list
 	###
-	$(PYTHON3) bin/generate-results.py $(VERBOSITY) -o $@ -i build/hmrc-data.csv -g build/dtcc.csv -c build/uncategorized-funds.csv -f data/fund-families.txt
+	$(GENERATE_RESULTS_PY) $(VERBOSITY) -o $@ -i build/hmrc-data.csv -g build/dtcc.csv -c build/uncategorized-funds.csv -f data/fund-families.txt
 
 build/nofigi-main.csv: build/results-main.csv
 	$(SED) -re 's/,BBG[^,]+$$/,/' < $< > $@

@@ -1,7 +1,9 @@
 import csv, dataclasses, re
 
-from _logging import _LOGGER_
-
+try:
+    from ._logging import _LOGGER_
+except ImportError:
+    from _logging import _LOGGER_
 
 def column_matching(row, regexp):
     '''

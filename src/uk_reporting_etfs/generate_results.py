@@ -2,11 +2,14 @@
 
 import argparse, csv, re, sys
 
-from _cusip_isin import make_isin_from_cusip
-from _csv_formats import read_fundinfo_csv, column_matching, \
-    read_tickerinfo_csv, write_fundinfo_csv
-from _logging import _LOGGER_, configure_logger
-
+try:
+    from ._cusip_isin import make_isin_from_cusip
+    from ._csv_formats import read_fundinfo_csv, column_matching, read_tickerinfo_csv, write_fundinfo_csv
+    from ._logging import _LOGGER_, configure_logger
+except ImportError:
+    from _cusip_isin import make_isin_from_cusip
+    from _csv_formats import read_fundinfo_csv, column_matching, read_tickerinfo_csv, write_fundinfo_csv
+    from _logging import _LOGGER_, configure_logger
 
 def read_families_file(families_filelike):
     '''
@@ -167,7 +170,7 @@ def parse_arguments():
     return result
 
 
-if __name__ == '__main__':
+def do_generate_results():
     args = parse_arguments()
     configure_logger(args.quiet, args.verbose, args.log_file)
 
@@ -179,4 +182,8 @@ if __name__ == '__main__':
     result = enhance_fund_data(fund_info, cusip_to_tickerinfo,
                                fund_families, fund_categories)
     write_fundinfo_csv(args.output, result, include_enhanced_columns=True)
+
+
+if __name__ == '__main__':
+    do_generate_results()
 

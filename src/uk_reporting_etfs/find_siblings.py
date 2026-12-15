@@ -2,10 +2,12 @@
 
 import argparse, csv, re
 
-from _csv_formats import read_fundinfo_csv, safe_get_column, column_matching, \
-    _REGEXP_SHARE_CLASS_REF, _REGEXP_TO_DATE
-from _logging import configure_logger
-
+try:
+    from ._csv_formats import read_fundinfo_csv, safe_get_column, column_matching, _REGEXP_SHARE_CLASS_REF, _REGEXP_TO_DATE
+    from ._logging import configure_logger
+except ImportError:
+    from _csv_formats import read_fundinfo_csv, safe_get_column, column_matching, _REGEXP_SHARE_CLASS_REF, _REGEXP_TO_DATE
+    from _logging import configure_logger
 
 def parse_arguments():
     parser = argparse.ArgumentParser(
@@ -33,7 +35,8 @@ __REGEXP_AFTER_DASH = re.compile(r'-.*$')
 __REGEXP_DATE = re.compile(r'^\d\d\/\d\d\/\d{4}$')
 
 
-if __name__ == '__main__':
+def do_find_siblings():
+    global share_class_ref
     args = parse_arguments()
     configure_logger(args.quiet, args.verbose, args.log_file)
 
@@ -41,7 +44,7 @@ if __name__ == '__main__':
     for r in args.results:
         share_class_refs |= set(map(lambda f: f.share_class_ref, read_fundinfo_csv(r)))
     families = set(map(lambda x: __REGEXP_AFTER_DASH.sub('', x), share_class_refs))
-    families_regexp = re.compile(r'^(?:'+r'|'.join(map(re.escape, families))+r')-')
+    families_regexp = re.compile(r'^(?:' + r'|'.join(map(re.escape, families)) + r')-')
 
     csv_in = csv.reader(args.input)
     csv_out = csv.writer(args.output)
@@ -60,4 +63,8 @@ if __name__ == '__main__':
                 continue
         if share_class_ref_col is not None:
             csv_out.writerow(row)
+
+
+if __name__ == '__main__':
+    do_find_siblings()
 
